@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/staff-layout}">
+<head>
+    <title>Manage Seats - Cinema POS</title>
+    <style>
+        .seat-btn {
+            width: 45px;
+            height: 45px;
+            line-height: 38px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background-color: #222;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .seat-btn:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
+        .seat-normal {
+            border-color: #666;
+            background-color: #333;
+        }
+        .seat-vip {
+            border-color: #ffc107;
+            color: #ffc107;
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+        .seat-couple {
+            border-color: #e50914;
+            color: #e50914;
+            background-color: rgba(229, 9, 20, 0.1);
+        }
+        .seat-maintenance {
+            border-color: #6c757d;
+            background-color: #555;
+            color: #888;
+            text-decoration: line-through;
+            border-style: dashed;
+        }
+        .screen-bar {
+            background: linear-gradient(to bottom, #444, #141414);
+            border-top: 3px solid #e50914;
+            color: #aaa;
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            box-shadow: 0 -10px 20px rgba(229, 9, 20, 0.15);
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-chair text-danger me-2"></i>Seats for Room: <span class="text-white fw-bold" th:text="${theater.name}"></span></h2>
+            <p class="text-muted">Click on a seat to edit its category or set it to under maintenance.</p>
+        </div>
+        <a th:href="@{/staff/theaters}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Rooms</a>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- Seat Map Card -->
+        <div class="col-12">
+            <div class="card card-custom shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h5 class="mb-0 text-white"><i class="fas fa-th me-2"></i>Seat Map Grid (<span th:text="${seats.size()}"></span> Seats)</h5>
+                </div>
+                <div class="card-body text-center py-5 overflow-auto">
+                    <!-- Showtime Filter Dropdown -->
+                    <div class="mb-5 text-start mx-auto" style="max-width: 600px;">
+                        <label class="form-label small text-muted fw-bold">SELECT SHOWTIME TO VIEW BOOKED SEATS</label>
+                        <select class="form-select form-select-dark py-2" onchange="changeShowtime(this.value)">
+                            <option value="">-- All Showtimes (Show All Seats) --</option>
+                            <option th:each="st : ${showtimes}" 
+                                    th:value="${st.id}" 
+                                    th:selected="${st.id == selectedShowtimeId}"
+                                    th:text="${st.movie.title} + ' - ' + ${#temporals.format(st.startTime, 'dd/MM/yyyy HH:mm')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(seats)}" class="text-muted py-5">
+                        No seats generated for this theater yet. Please consult administrator.
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(seats)}" class="d-inline-block">
+                        <!-- Screen indicator -->
+                        <div class="screen-bar p-2 mb-5 mx-auto rounded text-center" style="width: 70%;">
+                            SCREEN
+                        </div>
+
+                        <!-- Rows Wrapper -->
+                        <div class="text-start">
+                            <th:block th:each="seat, iterStat : ${seats}">
+                                <!-- Add line break if row changes -->
+                                <th:block th:if="${iterStat.index > 0 and seats[iterStat.index].seatRow != seats[iterStat.index - 1].seatRow}">
+                                    <br/><br/>
+                                </th:block>
+
+                                <button type="button" class="seat-btn d-inline-block p-0 m-1 text-center"
+                                        th:classappend="${seat.status == 'MAINTENANCE' ? 'seat-maintenance' : (seat.type == 'VIP' ? 'seat-vip' : (seat.type == 'COUPLE' ? 'seat-couple' : 'seat-normal'))}"
+                                        th:style="${#lists.contains(bookedSeatIds, seat.id) ? 'visibility: hidden; pointer-events: none;' : ''}"
+                                        th:title="'Row ' + ${seat.seatRow} + ', Seat ' + ${seat.seatNumber} + ' [' + ${seat.type} + ' - ' + ${seat.status} + ']'"
+                                        th:data-id="${seat.id}"
+                                        th:data-row="${seat.seatRow}"
+                                        th:data-number="${seat.seatNumber}"
+                                        th:data-type="${seat.type}"
+                                        th:data-status="${seat.status}"
+                                        onclick="initSeatEditModal(this)">
+                                    <span th:text="${seat.seatRow + seat.seatNumber}"></span>
+                                </button>
+                            </th:block>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="mt-5 d-flex justify-content-center gap-4 flex-wrap" th:unless="${#lists.isEmpty(seats)}">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-btn seat-normal d-inline-block" style="width: 25px; height: 25px; cursor: default;"></span> Normal
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-btn seat-vip d-inline-block" style="width: 25px; height: 25px; cursor: default;"></span> VIP
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-btn seat-couple d-inline-block" style="width: 25px; height: 25px; cursor: default;"></span> Couple
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-btn seat-maintenance d-inline-block" style="width: 25px; height: 25px; cursor: default;"></span> Maintenance / Blocked
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Seat Modal -->
+    <div class="modal fade" id="editSeatModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title text-danger"><i class="fas fa-edit me-2"></i>Configure Seat: <span id="seat-label" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/staff/theaters/{id}/seats/update(id=${theater.id})}" method="post">
+                    <input type="hidden" name="seatId" id="modal-seatId">
+                    <input type="hidden" name="showtimeId" th:value="${selectedShowtimeId}">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Seat Row & Number</label>
+                            <input type="text" id="seat-display" class="form-control form-control-dark" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Seat Designation Type</label>
+                            <select name="type" id="modal-type" class="form-select form-select-dark">
+                                <option value="NORMAL">Normal</option>
+                                <option value="VIP">VIP</option>
+                                <option value="COUPLE">Couple</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Seat Availability Status</label>
+                            <select name="status" id="modal-status" class="form-select form-select-dark">
+                                <option value="ACTIVE">Active (Available for booking)</option>
+                                <option value="MAINTENANCE">Maintenance (Locked / Disabled)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-danger">Save Settings</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Seat Modal Script -->
+    <script>
+        const myModal = new bootstrap.Modal(document.getElementById('editSeatModal'));
+        function initSeatEditModal(btn) {
+            const seatId = btn.getAttribute('data-id');
+            const row = btn.getAttribute('data-row');
+            const number = btn.getAttribute('data-number');
+            const type = btn.getAttribute('data-type');
+            const status = btn.getAttribute('data-status');
+
+            document.getElementById('modal-seatId').value = seatId;
+            document.getElementById('seat-label').innerText = row + number;
+            document.getElementById('seat-display').value = "Row " + row + ", Seat " + number;
+            document.getElementById('modal-type').value = type;
+            document.getElementById('modal-status').value = status;
+
+            myModal.show();
+        }
+
+        function changeShowtime(showtimeId) {
+            const path = window.location.pathname;
+            if (showtimeId) {
+                window.location.href = path + "?showtimeId=" + showtimeId;
+            } else {
+                window.location.href = path;
+            }
+        }
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title th:text="${movieDTO.id == null ? 'Add Movie' : 'Edit Movie'}">Manage Movie</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="card card-custom shadow-sm mb-5">
+                <div class="card-header py-3 bg-light border-bottom">
+                    <h4 class="mb-0 text-dark fw-bold" th:text="${movieDTO.id == null ? 'Add New Movie' : 'Edit Movie'}">Movie Form</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/admin/movies/save}" th:object="${movieDTO}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" th:field="*{id}" />
+                        <input type="hidden" th:field="*{existingPosterUrl}" />
+
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Title *</label>
+                                    <input type="text" class="form-control form-control-dark py-2" th:field="*{title}" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid' : ''">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Description</label>
+                                    <textarea class="form-control form-control-dark" th:field="*{description}" rows="4" placeholder="Enter movie description..."></textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <label class="form-label d-block fw-semibold">Current Poster</label>
+                                <div class="border rounded p-2 bg-light d-flex align-items-center justify-content-center mx-auto" style="width: 160px; height: 230px; overflow: hidden;">
+                                    <img th:if="*{existingPosterUrl != null}" th:src="@{*{existingPosterUrl}}" alt="Current Poster" class="img-fluid rounded" style="object-fit: cover; height: 100%; width: 100%;">
+                                    <span th:unless="*{existingPosterUrl != null}" class="text-muted small">No Poster</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Duration (minutes) *</label>
+                                <input type="number" class="form-control form-control-dark py-2" th:field="*{durationMinutes}" th:classappend="${#fields.hasErrors('durationMinutes')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Genre</label>
+                                <input type="text" class="form-control form-control-dark py-2" th:field="*{genre}" placeholder="e.g. Action, Drama">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Release Date</label>
+                                <input type="date" class="form-control form-control-dark py-2" th:field="*{releaseDate}">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Status *</label>
+                                <select class="form-select form-select-dark py-2" th:field="*{status}">
+                                    <option value="COMING_SOON">Coming Soon</option>
+                                    <option value="NOW_SHOWING">Now Showing</option>
+                                    <option value="ENDED">Ended</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Trailer URL (YouTube)</label>
+                                <input type="url" class="form-control form-control-dark py-2" th:field="*{trailerUrl}" placeholder="https://youtube.com/...">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Upload New Poster</label>
+                            <input type="file" class="form-control form-control-dark" th:field="*{posterFile}" accept="image/png, image/jpeg, image/jpg" th:classappend="${#fields.hasErrors('posterFile')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('posterFile')}" th:errors="*{posterFile}"></div>
+                            <div class="form-text text-muted">Max file size 5MB. Formats: JPG, PNG. Leave blank to keep existing poster.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a th:href="@{/admin/movies}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i> Back to List</a>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Save Movie</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

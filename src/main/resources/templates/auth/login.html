@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <title>Login</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row justify-content-center py-5">
+            <div class="col-md-5">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header text-white text-center py-3">
+                        <h3 class="mb-0 fw-bold"><i class="fas fa-sign-in-alt text-danger me-2"></i> Account Login</h3>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <div th:if="${param.error}" class="alert alert-danger mb-4">
+                            Invalid username or password, or account is locked.
+                        </div>
+                        <div th:if="${param.logout}" class="alert alert-success mb-4">
+                            You have been logged out successfully.
+                        </div>
+                        <div th:if="${param.registered}" class="alert alert-success mb-4">
+                            Registration successful! Please log in.
+                        </div>
+
+                        <form th:action="@{/login}" method="post">
+                            <div class="mb-4">
+                                <label for="username" class="form-label">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-muted"><i class="fas fa-user"></i></span>
+                                    <input type="text" class="form-control" id="username" name="username" required autofocus placeholder="Enter your username">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-muted"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your password">
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-sign-in-alt me-2"></i> Log In</button>
+                            </div>
+                        </form>
+                        <hr class="my-4 border-secondary">
+                        <div class="text-center">
+                            <p class="mb-0 text-muted">Don't have an account? <a th:href="@{/register}" class="fw-bold text-danger">Register here</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

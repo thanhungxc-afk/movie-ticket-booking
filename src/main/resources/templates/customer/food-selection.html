@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <title>Select Food & Beverages</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <style>
+        /* Glassmorphic card styling for dark theme */
+        .booking-card {
+            background: rgba(30, 34, 42, 0.65) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6) !important;
+            color: #f5f7fa !important;
+            overflow: hidden;
+        }
+        
+        .booking-card-header {
+            background: rgba(22, 25, 31, 0.85) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 20px 24px !important;
+        }
+        
+        .booking-card-header h5 {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .booking-card-body {
+            background: rgba(18, 20, 26, 0.4) !important;
+            padding: 30px 24px !important;
+        }
+        
+        .booking-card-footer {
+            background: rgba(22, 25, 31, 0.85) !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 20px 24px !important;
+        }
+        
+        /* Food Item List */
+        .food-item {
+            background: rgba(45, 55, 72, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .food-item:hover {
+            background: rgba(45, 55, 72, 0.6);
+            border-color: rgba(229, 9, 20, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .food-icon-container {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 4px 10px rgba(229, 9, 20, 0.3);
+        }
+        
+        .food-details h6 {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+        
+        .food-details p {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin-bottom: 0;
+        }
+        
+        .food-price {
+            font-weight: 800;
+            color: #2ecc71;
+            font-size: 1.1rem;
+        }
+        
+        /* Quantity Selector */
+        .qty-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(26, 32, 44, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 4px;
+        }
+        
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: #2d3748;
+            color: white;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .qty-btn:hover {
+            background: #e50914;
+        }
+        
+        .qty-input {
+            width: 40px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .qty-input::-webkit-outer-spin-button,
+        .qty-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        /* Ticket Summary Panel */
+        .ticket-movie-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+        
+        .ticket-info {
+            font-size: 0.9rem;
+            color: #cbd5e0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+        }
+        
+        .ticket-info p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ticket-info i {
+            color: #e50914;
+            font-size: 1rem;
+            width: 18px;
+            text-align: center;
+        }
+        
+        .ticket-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #718096;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        
+        .ticket-value-seats {
+            font-size: 1.15rem;
+            color: #e50914;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+            margin-bottom: 15px;
+        }
+        
+        .food-summary-list {
+            font-size: 0.85rem;
+            color: #cbd5e0;
+            max-height: 120px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        
+        .food-summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .ticket-total-container {
+            border-top: 1px dashed rgba(255, 255, 255, 0.15);
+            padding-top: 18px;
+            margin-top: 25px;
+        }
+        
+        .ticket-total-price {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #2ecc71;
+            text-shadow: 0 0 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        /* Checkout Button */
+        .btn-checkout {
+            background: linear-gradient(135deg, #e50914 0%, #b20710 100%) !important;
+            color: #fff !important;
+            border: none !important;
+            font-weight: 700 !important;
+            border-radius: 12px !important;
+            padding: 14px 20px !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4) !important;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-checkout:hover {
+            background: linear-gradient(135deg, #ff1a26 0%, #e50914 100%) !important;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.65) !important;
+        }
+    </style>
+
+    <!-- Hidden element to store seats prices data for JavaScript calculation -->
+    <div id="seats-data" style="display:none;">
+        <span th:each="s : ${seats}" th:data-price="${s.price}" th:data-name="${s.seat.seatRow + s.seat.seatNumber}"></span>
+    </div>
+
+    <div class="row">
+        <!-- Food List -->
+        <div class="col-md-8 mb-4">
+            <div class="card booking-card h-100">
+                <div class="card-header booking-card-header text-white">
+                    <h5 class="mb-0"><i class="fas fa-popcorn text-danger"></i> Select Food & Beverages</h5>
+                </div>
+                <div class="card-body booking-card-body">
+                    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+                    
+                    <form id="foodForm" th:action="@{/booking/food/save}" method="post">
+                        <input type="hidden" name="bookingId" th:value="${booking.id}">
+                        
+                        <div th:each="food : ${foods}" class="food-item d-flex align-items-center justify-content-between">
+                            <input type="hidden" name="foodIds" th:value="${food.id}">
+                            
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="food-icon-container">
+                                    <i th:class="${food.name.contains('Bắp') ? 'fas fa-popcorn' : (food.name.contains('Coca') || food.name.contains('Pepsi') || food.name.contains('Nước') ? 'fas fa-glass-whiskey' : 'fas fa-utensils')}"></i>
+                                </div>
+                                <div class="food-details">
+                                    <h6 th:text="${food.name}"></h6>
+                                    <p th:text="${food.description}"></p>
+                                    <span class="food-price mt-1 d-block" th:text="${#numbers.formatDecimal(food.price, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="qty-selector">
+                                    <button type="button" class="qty-btn" th:onclick="'changeQty(' + ${food.id} + ', -1)'">-</button>
+                                    <input type="number" name="quantities" th:id="'qty_' + ${food.id}" 
+                                           th:value="${foodQtyMap != null and foodQtyMap.containsKey(food.id) ? foodQtyMap.get(food.id) : 0}"
+                                           class="qty-input" min="0" max="10" readonly
+                                           th:data-price="${food.price}" th:data-name="${food.name}">
+                                    <button type="button" class="qty-btn" th:onclick="'changeQty(' + ${food.id} + ', 1)'">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer booking-card-footer text-center">
+                    <span class="text-muted small"><i class="fas fa-info-circle"></i> You can select up to 10 of each item.</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary Panel -->
+        <div class="col-md-4 mb-4">
+            <div class="card booking-card h-100 border-0">
+                <div class="card-header booking-card-header text-white">
+                    <h5 class="mb-0"><i class="fas fa-ticket-alt text-danger"></i> Booking Summary</h5>
+                </div>
+                <div class="card-body booking-card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="ticket-movie-title" th:text="${booking.showtime.movie.title}"></h5>
+                        
+                        <div class="ticket-info">
+                            <p><i class="fas fa-map-marker-alt"></i> <span th:text="${booking.showtime.theater.name}"></span></p>
+                            <p><i class="fas fa-clock"></i> <span th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        </div>
+                        
+                        <div class="mt-3 border-bottom border-secondary pb-3">
+                            <div class="ticket-label">Seats Booked:</div>
+                            <div id="seats-summary-text" class="ticket-value-seats"></div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="ticket-label">Selected Food & Beverages:</div>
+                            <div id="food-summary-list" class="food-summary-list">
+                                <div class="text-muted">None</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-total-container">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted small">Seats Total:</span>
+                            <span class="text-light small" id="seats-total-price">0 VND</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted small">Food Total:</span>
+                            <span class="text-light small" id="food-total-price">0 VND</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center border-top border-secondary pt-2">
+                            <span class="fs-5 text-muted fw-bold">Total Price:</span>
+                            <span class="ticket-total-price" id="grand-total-price">0 VND</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer booking-card-footer p-3">
+                    <button type="button" class="btn btn-checkout btn-lg w-100" onclick="submitFoodForm()">Confirm & Proceed</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let baseSeatTotal = 0;
+        let seatNames = [];
+    
+        document.addEventListener("DOMContentLoaded", () => {
+            // Compute seat prices and names
+            document.querySelectorAll('#seats-data span').forEach(el => {
+                baseSeatTotal += parseFloat(el.getAttribute('data-price'));
+                seatNames.push(el.getAttribute('data-name'));
+            });
+            
+            document.getElementById('seats-summary-text').innerText = seatNames.join(', ');
+            document.getElementById('seats-total-price').innerText = baseSeatTotal.toLocaleString('en-US') + ' VND';
+            
+            updateSummary();
+        });
+    
+        function changeQty(foodId, delta) {
+            const input = document.getElementById('qty_' + foodId);
+            let val = parseInt(input.value) + delta;
+            if (val < 0) val = 0;
+            if (val > 10) val = 10;
+            input.value = val;
+            updateSummary();
+        }
+    
+        function updateSummary() {
+            let foodTotal = 0;
+            let foodItems = [];
+            
+            document.querySelectorAll('.qty-input').forEach(input => {
+                const qty = parseInt(input.value);
+                if (qty > 0) {
+                    const price = parseFloat(input.getAttribute('data-price'));
+                    const name = input.getAttribute('data-name');
+                    const cost = price * qty;
+                    foodTotal += cost;
+                    foodItems.push({ name, qty, cost });
+                }
+            });
+            
+            // Update food list display
+            const listDiv = document.getElementById('food-summary-list');
+            if (foodItems.length > 0) {
+                listDiv.innerHTML = foodItems.map(item => `
+                    <div class="food-summary-item">
+                        <span>${item.name} x${item.qty}</span>
+                        <span>${item.cost.toLocaleString('en-US')} VND</span>
+                    </div>
+                `).join('');
+            } else {
+                listDiv.innerHTML = '<div class="text-muted">None</div>';
+            }
+            
+            // Update summary prices
+            document.getElementById('food-total-price').innerText = foodTotal.toLocaleString('en-US') + ' VND';
+            document.getElementById('grand-total-price').innerText = (baseSeatTotal + foodTotal).toLocaleString('en-US') + ' VND';
+        }
+    
+        function submitFoodForm() {
+            document.getElementById('foodForm').submit();
+        }
+    </script>
+</div>
+</body>
+</html>

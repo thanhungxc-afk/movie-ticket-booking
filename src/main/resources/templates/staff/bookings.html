@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/staff-layout}">
+<head>
+    <title>Booking Management - Cinema POS</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-list-alt text-danger me-2"></i>Booking Management</h2>
+            <p class="text-muted">Search through ticket history, verify reservation status, and view invoices.</p>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card card-custom mb-4 shadow">
+        <div class="card-body">
+            <form th:action="@{/staff/bookings}" method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-dark py-2" placeholder="Search by code, customer name, email, or phone...">
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select form-select-dark py-2">
+                        <option value="ALL" th:selected="${status == 'ALL'}">All Statuses</option>
+                        <option value="CONFIRMED_UNCHECKED" th:selected="${status == 'CONFIRMED_UNCHECKED'}">Chưa Check-in (Confirmed)</option>
+                        <option value="CHECKED_IN" th:selected="${status == 'CHECKED_IN'}">Đã Check-in</option>
+                        <option value="AWAITING_CONFIRM" th:selected="${status == 'AWAITING_CONFIRM'}">Awaiting Confirm</option>
+                        <option value="PENDING" th:selected="${status == 'PENDING'}">Pending Payment</option>
+                        <option value="CONFIRMED" th:selected="${status == 'CONFIRMED'}">All Confirmed</option>
+                        <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-danger w-100 py-2"><i class="fas fa-filter me-1"></i> Filter & Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking List Table -->
+    <div class="card card-custom shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0" style="background-color: transparent;">
+                    <thead>
+                        <tr class="text-muted">
+                            <th class="ps-4">STT</th>
+                            <th>Ticket Code</th>
+                            <th>Customer Name</th>
+                            <th>Movie</th>
+                            <th>Theater / Showtime</th>
+                            <th>Total Price</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(bookings)}">
+                            <td colspan="8" class="text-center py-4 text-muted">No bookings found matching filters.</td>
+                        </tr>
+                        <tr th:each="booking, iterStat : ${bookings}">
+                            <td class="ps-4" th:text="${(currentPage * 15) + iterStat.count}"></td>
+                            <td>
+                                <a th:href="@{/staff/bookings/{id}(id=${booking.id})}" class="fw-bold text-danger text-decoration-none" th:text="${booking.ticketCode}"></a>
+                            </td>
+                            <td>
+                                <div class="text-white fw-bold" th:text="${booking.user.fullName}"></div>
+                                <div class="small text-muted" th:text="${booking.user.phone}"></div>
+                            </td>
+                            <td th:text="${booking.showtime.movie.title}"></td>
+                            <td>
+                                <div th:text="${booking.showtime.theater.name}"></div>
+                                <div class="small text-muted" th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')}"></div>
+                            </td>
+                            <td class="fw-bold" th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <th:block th:if="${booking.status == 'CONFIRMED'}">
+                                    <span th:if="${booking.validatedAt != null}" class="badge bg-info text-dark" th:title="'Checked in at ' + ${#temporals.format(booking.validatedAt, 'dd/MM HH:mm')}">
+                                        <i class="fas fa-user-check me-1"></i>CHECKED IN
+                                    </span>
+                                    <span th:if="${booking.validatedAt == null}" class="badge bg-success" title="Payment confirmed, waiting for check-in">
+                                        <i class="fas fa-ticket-alt me-1"></i>CONFIRMED
+                                    </span>
+                                    <span th:if="${booking.validatedAt == null}" class="badge bg-warning text-dark ms-1" style="font-size: 0.7rem;">
+                                        Chưa Check-in
+                                    </span>
+                                </th:block>
+                                <th:block th:unless="${booking.status == 'CONFIRMED'}">
+                                    <span class="badge" 
+                                          th:classappend="${booking.status == 'AWAITING_CONFIRM' ? 'bg-warning text-dark' : (booking.status == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')}"
+                                          th:text="${booking.status}"></span>
+                                </th:block>
+                            </td>
+                            <td class="text-end pe-4">
+                                <form th:if="${booking.status == 'CONFIRMED' and booking.validatedAt == null}" 
+                                      th:action="@{/staff/bookings/{id}/checkin(id=${booking.id})}" method="post" class="d-inline me-1">
+                                    <button type="submit" class="btn btn-sm btn-success py-1 px-2" title="Check-in Customer">
+                                        <i class="fas fa-check-circle me-1"></i>Check-in
+                                    </button>
+                                </form>
+                                <a th:href="@{/staff/bookings/{id}(id=${booking.id})}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-eye me-1"></i> View Detail
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer d-flex justify-content-between align-items-center py-3 border-secondary" th:if="${totalPages > 0}">
+            <div class="text-muted small">
+                Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span>
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm m-0">
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''">
+                        <a class="page-link bg-dark text-light border-secondary" th:href="@{/staff/bookings(page=${currentPage - 1}, keyword=${keyword}, status=${status})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i} ? 'active' : ''">
+                        <a class="page-link bg-dark text-light border-secondary" th:classappend="${currentPage == i} ? 'bg-danger border-danger' : ''" th:href="@{/staff/bookings(page=${i}, keyword=${keyword}, status=${status})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled' : ''">
+                        <a class="page-link bg-dark text-light border-secondary" th:href="@{/staff/bookings(page=${currentPage + 1}, keyword=${keyword}, status=${status})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

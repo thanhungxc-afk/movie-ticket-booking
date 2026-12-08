@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <title>Select Seats</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <style>
+        .seat-checkbox {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
+            pointer-events: none;
+        }
+        
+        /* Glassmorphic card styling for dark theme */
+        .booking-card {
+            background: rgba(30, 34, 42, 0.65) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6) !important;
+            color: #f5f7fa !important;
+            overflow: hidden;
+        }
+        
+        .booking-card-header {
+            background: rgba(22, 25, 31, 0.85) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 20px 24px !important;
+        }
+        
+        .booking-card-header h5 {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .booking-card-body {
+            background: rgba(18, 20, 26, 0.4) !important;
+            padding: 40px 24px !important;
+        }
+        
+        .booking-card-footer {
+            background: rgba(22, 25, 31, 0.85) !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 20px 24px !important;
+        }
+        
+        /* Curved Cinema Screen */
+        .screen-container {
+            perspective: 300px;
+            width: 100%;
+            margin: 10px auto 55px auto;
+            text-align: center;
+        }
+        
+        .screen-curve {
+            width: 80%;
+            height: 10px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50% / 100% 100% 0 0;
+            transform: rotateX(-12deg);
+            box-shadow: 
+                0 4px 20px rgba(255, 255, 255, 0.45),
+                0 12px 35px rgba(229, 9, 20, 0.3);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+        }
+        
+        .screen-glow {
+            width: 75%;
+            height: 45px;
+            margin: -6px auto 0 auto;
+            background: radial-gradient(ellipse at top, rgba(229, 9, 20, 0.3), transparent 70%);
+            filter: blur(8px);
+        }
+        
+        .screen-title {
+            font-size: 0.75rem;
+            letter-spacing: 7px;
+            text-transform: uppercase;
+            color: #718096;
+            font-weight: 800;
+            margin-top: 15px;
+            opacity: 0.8;
+        }
+        
+        /* Seat Grid Layout */
+        .seat-grid-container {
+            text-align: center;
+            margin: 0 auto;
+            padding: 10px;
+            max-width: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        /* Row Letters on sides */
+        .row-letter {
+            display: inline-block;
+            width: 24px;
+            height: 36px;
+            line-height: 36px;
+            margin: 8px 0;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.85rem;
+            text-align: center;
+            vertical-align: middle;
+            user-select: none;
+        }
+        
+        /* Realistic CSS Seats */
+        .seat-label {
+            position: relative;
+            display: inline-block;
+            width: 38px;
+            height: 36px;
+            line-height: 32px;
+            text-align: center;
+            margin: 8px 6px;
+            border: 2px solid #4a5568;
+            border-radius: 8px 8px 12px 12px;
+            background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+            color: #a0aec0;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0,0,0,0.3);
+            vertical-align: middle;
+        }
+        
+        /* Seat Armrests */
+        .seat-label::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: -4px;
+            width: 4px;
+            height: 16px;
+            background: #4a5568;
+            border-radius: 2px 0 0 2px;
+            transition: all 0.25s;
+        }
+        
+        .seat-label::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            right: -4px;
+            width: 4px;
+            height: 16px;
+            background: #4a5568;
+            border-radius: 0 2px 2px 0;
+            transition: all 0.25s;
+        }
+        
+        /* Hover State */
+        .seat-label:hover {
+            color: #fff;
+            border-color: #e50914;
+            transform: translateY(-3px);
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 6px 12px rgba(229, 9, 20, 0.3);
+        }
+        
+        .seat-label:hover::before,
+        .seat-label:hover::after {
+            background: #e50914;
+        }
+        
+        /* Selected State */
+        .seat-checkbox:checked + .seat-label {
+            background: linear-gradient(180deg, #e50914 0%, #b20710 100%) !important;
+            border-color: #e50914 !important;
+            color: #fff !important;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 0 15px rgba(229, 9, 20, 0.6) !important;
+            transform: translateY(-3px) scale(1.05);
+        }
+        
+        .seat-checkbox:checked + .seat-label::before,
+        .seat-checkbox:checked + .seat-label::after {
+            background: #e50914 !important;
+        }
+        
+        /* VIP Seat */
+        .seat-vip {
+            border-color: #d69e2e;
+            color: #ecc94b;
+            background: linear-gradient(180deg, #3d3119 0%, #231b0e 100%);
+        }
+        
+        .seat-vip::before,
+        .seat-vip::after {
+            background: #d69e2e;
+        }
+        
+        .seat-vip:hover {
+            border-color: #ecc94b;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 6px 12px rgba(214, 158, 46, 0.4);
+        }
+        
+        .seat-vip:hover::before,
+        .seat-vip:hover::after {
+            background: #ecc94b;
+        }
+        
+        .seat-checkbox:checked + .seat-vip {
+            background: linear-gradient(180deg, #ecc94b 0%, #d69e2e 100%) !important;
+            border-color: #ecc94b !important;
+            color: #1a202c !important;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 0 15px rgba(236, 201, 75, 0.65) !important;
+        }
+        
+        .seat-checkbox:checked + .seat-vip::before,
+        .seat-checkbox:checked + .seat-vip::after {
+            background: #ecc94b !important;
+        }
+        
+        /* Couple Seat */
+        .seat-couple {
+            width: 86px;
+            border-color: #e53e3e;
+            color: #fc8181;
+            background: linear-gradient(180deg, #3f1d24 0%, #250f13 100%);
+        }
+        
+        .seat-couple::before,
+        .seat-couple::after {
+            background: #e53e3e;
+        }
+        
+        .seat-couple:hover {
+            border-color: #fc8181;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 6px 12px rgba(229, 62, 62, 0.4);
+        }
+        
+        .seat-couple:hover::before,
+        .seat-couple:hover::after {
+            background: #fc8181;
+        }
+        
+        .seat-checkbox:checked + .seat-couple {
+            background: linear-gradient(180deg, #fc8181 0%, #e53e3e 100%) !important;
+            border-color: #fc8181 !important;
+            color: #fff !important;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3), 0 0 15px rgba(229, 62, 62, 0.65) !important;
+        }
+        
+        .seat-checkbox:checked + .seat-couple::before,
+        .seat-checkbox:checked + .seat-couple::after {
+            background: #fc8181 !important;
+        }
+        
+        /* Booked Seat */
+        .seat-booked {
+            background: #14171d !important;
+            border-color: #21252d !important;
+            color: #4a5568 !important;
+            cursor: not-allowed !important;
+            box-shadow: none !important;
+            transform: none !important;
+            opacity: 0.35;
+        }
+        
+        .seat-booked::before,
+        .seat-booked::after {
+            background: #21252d !important;
+        }
+        
+        .seat-booked:hover {
+            transform: none !important;
+            box-shadow: none !important;
+            border-color: #21252d !important;
+            color: #4a5568 !important;
+        }
+        
+        /* Legend styling */
+        .legend-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 5px 0;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: #cbd5e0;
+            font-weight: 600;
+        }
+        
+        .legend-item .seat-label {
+            margin: 0;
+            cursor: default;
+            transform: none !important;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.4) !important;
+        }
+        
+        .legend-item .seat-label:hover {
+            border-color: inherit;
+        }
+        
+        /* Ticket Summary Panel */
+        .ticket-movie-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+        
+        .ticket-info {
+            font-size: 0.9rem;
+            color: #cbd5e0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+        }
+        
+        .ticket-info p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ticket-info i {
+            color: #e50914;
+            font-size: 1rem;
+            width: 18px;
+            text-align: center;
+        }
+        
+        .ticket-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #718096;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        
+        .ticket-value-seats {
+            font-size: 1.25rem;
+            color: #e50914;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+            min-height: 30px;
+        }
+        
+        .ticket-total-container {
+            border-top: 1px dashed rgba(255, 255, 255, 0.15);
+            padding-top: 18px;
+            margin-top: 25px;
+        }
+        
+        .ticket-total-price {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #2ecc71;
+            text-shadow: 0 0 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        /* Checkout Button */
+        .btn-checkout {
+            background: linear-gradient(135deg, #e50914 0%, #b20710 100%) !important;
+            color: #fff !important;
+            border: none !important;
+            font-weight: 700 !important;
+            border-radius: 12px !important;
+            padding: 14px 20px !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4) !important;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-checkout:hover {
+            background: linear-gradient(135deg, #ff1a26 0%, #e50914 100%) !important;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.65) !important;
+        }
+        
+        .btn-checkout:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 10px rgba(229, 9, 20, 0.4) !important;
+        }
+        
+        /* Alert */
+        .alert-danger {
+            background-color: rgba(229, 9, 20, 0.15);
+            border-color: rgba(229, 9, 20, 0.3);
+            color: #fc8181;
+            border-radius: 10px;
+        }
+    </style>
+
+    <div class="row">
+        <!-- Seat Map -->
+        <div class="col-md-8 mb-4">
+            <div class="card booking-card h-100">
+                <div class="card-header booking-card-header text-white">
+                    <h5 class="mb-0"><i class="fas fa-couch text-danger"></i> Select Seats</h5>
+                </div>
+                <div class="card-body text-center booking-card-body">
+                    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+                    
+                    <!-- Cinema Screen -->
+                    <div class="screen-container">
+                        <div class="screen-curve"></div>
+                        <div class="screen-glow"></div>
+                        <div class="screen-title">Screen</div>
+                    </div>
+                    
+                    <form id="bookingForm" th:action="${bookingId != null} ? @{/booking/edit/{id}(id=${bookingId})} : @{/booking/create}" th:object="${bookingRequest}" method="post">
+                        <input type="hidden" th:field="*{showtimeId}">
+                        
+                        <div class="seat-grid-container">
+                            <th:block th:each="seat, iterStat : ${seats}">
+                                <!-- Print Row Letter at the beginning of each row -->
+                                <span th:if="${iterStat.index == 0}" class="row-letter me-3" th:text="${seat.seatRow}"></span>
+                                
+                                <th:block th:if="${iterStat.index > 0 and seats[iterStat.index].seatRow != seats[iterStat.index - 1].seatRow}">
+                                    <!-- Print Row Letter at the end of the previous row -->
+                                    <span class="row-letter ms-3" th:text="${seats[iterStat.index - 1].seatRow}"></span>
+                                    <br/>
+                                    <!-- Print Row Letter at the beginning of the new row -->
+                                    <span class="row-letter me-3" th:text="${seat.seatRow}"></span>
+                                </th:block>
+                                
+                                <th:block th:if="${#lists.contains(bookedSeatIds, seat.id)}">
+                                    <div class="seat-label seat-booked" th:text="${seat.seatRow + seat.seatNumber}" title="Booked"></div>
+                                </th:block>
+                                
+                                <th:block th:unless="${#lists.contains(bookedSeatIds, seat.id)}">
+                                    <input type="checkbox" class="seat-checkbox" th:id="'seat_' + ${seat.id}" name="seatIds" th:value="${seat.id}" 
+                                           th:checked="${currentSeatIds != null and #lists.contains(currentSeatIds, seat.id)}"
+                                           th:data-price="${seat.type == 'VIP' ? showtime.price * 1.5 : (seat.type == 'COUPLE' ? showtime.price * 2 : showtime.price)}"
+                                           th:data-name="${seat.seatRow + seat.seatNumber}" onchange="updateSummary()">
+                                    <label th:for="'seat_' + ${seat.id}" class="seat-label fw-bold" 
+                                           th:classappend="${seat.type == 'VIP' ? 'seat-vip' : (seat.type == 'COUPLE' ? 'seat-couple' : '')}"
+                                           th:text="${seat.seatRow + seat.seatNumber}"></label>
+                                </th:block>
+                            </th:block>
+                            <!-- Print Row Letter for the very last row -->
+                            <span th:if="${not #lists.isEmpty(seats)}" class="row-letter ms-3" th:text="${seats[seats.size() - 1].seatRow}"></span>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer booking-card-footer">
+                    <div class="legend-container">
+                        <div class="legend-item"><span class="seat-label"></span> Available</div>
+                        <div class="legend-item"><span class="seat-label seat-vip"></span> VIP Available</div>
+                        <div class="legend-item"><span class="seat-label seat-couple"></span> Couple Available</div>
+                        <div class="legend-item"><span class="seat-label seat-booked"></span> Booked</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary & Checkout -->
+        <div class="col-md-4 mb-4">
+            <div class="card booking-card h-100 border-0">
+                <div class="card-header booking-card-header text-white">
+                    <h5 class="mb-0"><i class="fas fa-ticket-alt text-danger"></i> Booking Summary</h5>
+                </div>
+                <div class="card-body booking-card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="ticket-movie-title" th:text="${showtime.movie.title}"></h5>
+                        
+                        <div class="ticket-info">
+                            <p><i class="fas fa-map-marker-alt"></i> <span th:text="${showtime.theater.name}"></span></p>
+                            <p><i class="fas fa-clock"></i> <span th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="ticket-label">Selected Seats:</div>
+                            <div id="selected-seats-list" class="ticket-value-seats">None</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-total-container">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-5 text-muted fw-bold">Total:</span>
+                            <span class="ticket-total-price" id="total-price">0 VND</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer booking-card-footer p-3">
+                    <button type="button" class="btn btn-checkout btn-lg w-100" onclick="submitBookingForm()">Proceed to Food Selection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function updateSummary() {
+            let total = 0;
+            let seats = [];
+            document.querySelectorAll('.seat-checkbox:checked').forEach(cb => {
+                total += parseFloat(cb.getAttribute('data-price'));
+                seats.push(cb.getAttribute('data-name'));
+            });
+            
+            document.getElementById('selected-seats-list').innerText = seats.length > 0 ? seats.join(', ') : 'None';
+            document.getElementById('total-price').innerText = total.toLocaleString('en-US') + ' VND';
+        }
+        
+        // Call updateSummary on load to show pre-selected seats when editing
+        document.addEventListener("DOMContentLoaded", updateSummary);
+        
+        function submitBookingForm() {
+            if(document.querySelectorAll('.seat-checkbox:checked').length === 0) {
+                alert('Please select at least one seat to proceed.');
+                return;
+            }
+            document.getElementById('bookingForm').submit();
+        }
+    </script>
+</div>
+</body>
+</html>

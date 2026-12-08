@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Manage Seats</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-chair text-danger me-2"></i> Seats for <span th:text="${theater.name}"></span></h2>
+        <a th:href="@{/admin/theaters}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i> Back to Theaters</a>
+    </div>
+
+    <div th:if="${param.generated}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-check-circle me-2"></i> Seats generated successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.rowAdded}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-plus-circle me-2"></i> New row added successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.rowDeleted}" class="alert alert-warning alert-dismissible fade show mb-4">
+        <i class="fas fa-trash me-2"></i> Row deleted successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.deleted}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-check-circle me-2"></i> All seats deleted successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- Seat Generation Forms -->
+        <div class="col-md-5 mb-4">
+            <!-- Form 1: Generate All Seats -->
+            <div class="card card-custom shadow-sm mb-4">
+                <div class="card-header py-3 bg-light border-bottom">
+                    <h5 class="mb-0 text-dark fw-bold"><i class="fas fa-th text-primary me-2"></i> Generate Seats (Batch)</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-danger small"><i class="fas fa-exclamation-triangle"></i> Warning: Generating seats will replace all existing seats for this theater!</p>
+                    <form th:action="@{/admin/theaters/{id}/seats/generate(id=${theater.id})}" th:object="${seatGenDTO}" method="post">
+                        <input type="hidden" th:field="*{theaterId}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Number of Rows *</label>
+                            <input type="number" class="form-control py-2" th:field="*{numRows}" min="1" placeholder="e.g. 4" required>
+                        </div>
+                        
+                        <div class="border rounded p-3 mb-3 bg-light">
+                            <label class="form-label fw-bold mb-2 text-dark"><i class="fas fa-sliders-h me-1"></i> Seat Breakdown per Row</label>
+                            
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold text-secondary">Normal</label>
+                                    <input type="number" class="form-control form-control-sm text-center" th:field="*{normalSeats}" min="0" placeholder="0">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold text-warning">VIP</label>
+                                    <input type="number" class="form-control form-control-sm text-center" th:field="*{vipSeats}" min="0" placeholder="0">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold text-danger">Couple</label>
+                                    <input type="number" class="form-control form-control-sm text-center" th:field="*{coupleSeats}" min="0" placeholder="0">
+                                </div>
+                            </div>
+                            <div class="form-text small mt-2">Example: 3 Normal, 5 VIP, 2 Couple = 10 seats per row</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2" onclick="return confirm('This will erase existing seats and generate new ones. Continue?');">
+                            <i class="fas fa-sync-alt me-1"></i> Generate All Seats
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Form 2: Add Single Row -->
+            <div class="card card-custom shadow-sm mb-4">
+                <div class="card-header py-3 bg-light border-bottom">
+                    <h5 class="mb-0 text-dark fw-bold"><i class="fas fa-plus-circle text-success me-2"></i> Add Single Row</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/admin/theaters/{id}/seats/add-row(id=${theater.id})}" th:object="${addRowDTO}" method="post">
+                        <input type="hidden" th:field="*{theaterId}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Row Letter / Name *</label>
+                            <input type="text" class="form-control text-uppercase py-2" th:field="*{rowName}" placeholder="e.g. E" required>
+                        </div>
+                        
+                        <div class="border rounded p-3 mb-3 bg-light">
+                            <label class="form-label fw-bold mb-2 text-dark"><i class="fas fa-chair me-1"></i> Seats for this Row</label>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold text-secondary">Normal</label>
+                                    <input type="number" class="form-control form-control-sm text-center" th:field="*{normalSeats}" min="0" placeholder="0">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold text-warning">VIP</label>
+                                    <input type="number" class="form-control form-control-sm text-center" th:field="*{vipSeats}" min="0" placeholder="0">
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold text-danger">Couple</label>
+                                    <input type="number" class="form-control form-control-sm text-center" th:field="*{coupleSeats}" min="0" placeholder="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2">
+                            <i class="fas fa-plus me-1"></i> Add Row to Map
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Delete All Seats Button -->
+            <div th:if="${!#lists.isEmpty(seats)}">
+                <a th:href="@{/admin/theaters/{id}/seats/delete(id=${theater.id})}" class="btn btn-outline-danger w-100 py-2" onclick="return confirm('Are you sure you want to delete all seats?');">
+                    <i class="fas fa-trash me-1"></i> Delete All Seats
+                </a>
+            </div>
+        </div>
+
+        <!-- Seat Map Display -->
+        <div class="col-md-7">
+            <div class="card card-custom shadow-sm">
+                <div class="card-header py-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-dark fw-bold"><i class="fas fa-map-marked-alt text-danger me-2"></i> Current Seat Map</h5>
+                    <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill" th:text="${seats.size() + ' Total Seats'}"></span>
+                </div>
+                <div class="card-body bg-light text-center p-4" style="overflow-x: auto;">
+                    <div th:if="${#lists.isEmpty(seats)}" class="text-muted py-5">
+                        <i class="fas fa-chair fa-3x mb-3 text-secondary d-block"></i>
+                        No seats generated for this theater yet. Use the forms on the left to add seats.
+                    </div>
+                    
+                    <div th:unless="${#lists.isEmpty(seats)}" class="d-inline-block w-100">
+                        <!-- Screen -->
+                        <div class="bg-dark text-white p-2 mb-4 mx-auto rounded shadow-sm fw-bold" style="width: 85%; letter-spacing: 4px; font-size: 0.85rem;">SCREEN</div>
+                        
+                        <div class="text-center mx-auto" style="max-width: 100%; white-space: nowrap;">
+                            <th:block th:each="seat, iterStat : ${seats}">
+                                <!-- New Row Header -->
+                                <th:block th:if="${iterStat.index == 0 or seats[iterStat.index].seatRow != seats[iterStat.index - 1].seatRow}">
+                                    <th:block th:if="${iterStat.index > 0}">
+                                        <br/><br/>
+                                    </th:block>
+                                    <div class="d-inline-flex align-items-center me-2">
+                                        <span class="badge bg-secondary me-1" style="min-width: 25px;" th:text="${seat.seatRow}"></span>
+                                        <a th:href="@{/admin/theaters/{id}/seats/delete-row/{row}(id=${theater.id}, row=${seat.seatRow})}" 
+                                           class="text-danger small me-2" 
+                                           title="Delete Row" 
+                                           onclick="return confirm('Delete this row?');">
+                                            <i class="fas fa-times-circle"></i>
+                                        </a>
+                                    </div>
+                                </th:block>
+                                
+                                <!-- Clickable Seat to Toggle Type -->
+                                <form th:action="@{/admin/theaters/{id}/seats/toggle/{seatId}(id=${theater.id}, seatId=${seat.id})}" method="post" class="d-inline">
+                                    <button type="submit" 
+                                            class="btn btn-sm m-1 fw-bold shadow-sm"
+                                            style="width: 44px; height: 44px; padding: 0; font-size: 0.75rem; border: 2px solid;"
+                                            th:classappend="${seat.type == 'VIP' ? 'btn-outline-warning border-warning text-dark bg-warning-subtle' : (seat.type == 'COUPLE' ? 'btn-outline-danger border-danger text-danger bg-danger-subtle' : 'btn-outline-secondary border-secondary text-dark bg-white')}"
+                                            th:title="'Click to toggle type (Current: ' + ${seat.type} + ')'">
+                                        <span th:text="${seat.seatRow + seat.seatNumber}"></span>
+                                    </button>
+                                </form>
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-center gap-4 text-muted small" th:unless="${#lists.isEmpty(seats)}">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="d-inline-block border border-secondary rounded bg-white" style="width: 20px; height: 20px;"></span> Normal
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="d-inline-block border border-warning rounded bg-warning-subtle" style="width: 20px; height: 20px;"></span> VIP
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="d-inline-block border border-danger rounded bg-danger-subtle" style="width: 20px; height: 20px;"></span> Couple
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2" th:unless="${#lists.isEmpty(seats)}">
+                        <i class="fas fa-info-circle me-1"></i> Tip: Click any seat button to toggle its type (Normal &rarr; VIP &rarr; Couple &rarr; Normal).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

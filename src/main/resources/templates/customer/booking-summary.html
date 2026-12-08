@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <title>Booking Summary</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <style>
+        /* Glassmorphic card styling for dark theme */
+        .booking-card {
+            background: rgba(30, 34, 42, 0.65) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6) !important;
+            color: #f5f7fa !important;
+            overflow: hidden;
+        }
+        
+        .booking-card-body {
+            background: rgba(18, 20, 26, 0.4) !important;
+            padding: 40px !important;
+        }
+        
+        .glow-success {
+            font-size: 4.5rem;
+            color: #2ecc71;
+            text-shadow: 0 0 20px rgba(46, 204, 113, 0.4);
+        }
+        
+        .summary-section {
+            background: rgba(45, 55, 72, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            color: #e50914;
+            font-weight: 800;
+            font-size: 1.15rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-item {
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            color: #cbd5e0;
+        }
+        
+        .detail-item i {
+            width: 24px;
+            color: #e50914;
+        }
+        
+        .badge-status {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        /* Bank Details */
+        .instruction-card {
+            background: rgba(45, 55, 72, 0.2);
+            border: 1px solid rgba(229, 9, 20, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .instruction-card h5 {
+            color: #e50914;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .bank-details {
+            list-style-type: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+        
+        .bank-details li {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+        }
+        
+        .bank-details li:last-child {
+            border-bottom: none;
+        }
+        
+        /* Input & Buttons */
+        .form-control-custom {
+            background-color: rgba(26, 32, 44, 0.6) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #fff !important;
+            border-radius: 10px !important;
+            padding: 12px 16px !important;
+        }
+        
+        .form-control-custom:focus {
+            border-color: #e50914 !important;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.25) !important;
+        }
+        
+        .btn-confirm {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%) !important;
+            color: white !important;
+            font-weight: 700 !important;
+            border: none !important;
+            border-radius: 12px !important;
+            padding: 14px 20px !important;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3) !important;
+        }
+        
+        .btn-confirm:hover {
+            background: linear-gradient(135deg, #2ecc71 0%, #2ecc71 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.5) !important;
+        }
+    </style>
+
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card booking-card border-0">
+                <div class="card-body booking-card-body">
+                    <div class="text-center mb-5">
+                        <i class="fas fa-check-circle glow-success"></i>
+                        <h2 class="mt-4 fw-bold text-white">Booking Created Successfully!</h2>
+                        <p class="lead text-muted">Your seats have been temporarily reserved. Please complete payment within 15 minutes to confirm.</p>
+                    </div>
+
+                    <div class="row summary-section">
+                        <!-- Movie column -->
+                        <div class="col-md-6 border-end border-secondary pe-md-4">
+                            <h5 class="section-title"><i class="fas fa-film me-2"></i>Movie Details</h5>
+                            <div class="detail-item">
+                                <strong>Title:</strong>
+                                <p class="fw-bold fs-5 text-white mt-1 mb-2" th:text="${booking.showtime.movie.title}"></p>
+                            </div>
+                            <div class="detail-item mt-2">
+                                <i class="fas fa-map-marker-alt"></i> <span th:text="${booking.showtime.theater.name}"></span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i> <span th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')}"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Details column -->
+                        <div class="col-md-6 ps-md-4 mt-4 mt-md-0">
+                            <h5 class="section-title"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                            <div class="detail-item d-flex justify-content-between">
+                                <span>Ticket Code:</span>
+                                <span class="badge bg-dark border border-secondary text-white" th:text="${booking.ticketCode}"></span>
+                            </div>
+                            <div class="detail-item d-flex justify-content-between mt-2">
+                                <span>Status:</span>
+                                <span class="badge bg-warning text-dark badge-status" th:text="${booking.status}"></span>
+                            </div>
+                            <div class="detail-item d-flex justify-content-between mt-2 border-bottom border-secondary pb-2">
+                                <span>Selected Seats:</span>
+                                <span class="text-danger fw-bold" th:text="${#strings.listJoin(seats.![seat.seatRow + seat.seatNumber], ', ')}"></span>
+                            </div>
+                            
+                            <!-- Foods ordered list -->
+                            <div th:if="${not #lists.isEmpty(foods)}" class="detail-item mt-2 border-bottom border-secondary pb-2">
+                                <span class="d-block text-muted small mb-1">Food & Beverages:</span>
+                                <div th:each="f : ${foods}" class="d-flex justify-content-between small text-white">
+                                    <span th:text="${f.foodBeverage.name} + ' x' + ${f.quantity}"></span>
+                                    <span th:text="${#numbers.formatDecimal(f.price * f.quantity, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item d-flex justify-content-between align-items-center mt-3 pt-1">
+                                <strong class="fs-5 text-white">Grand Total:</strong>
+                                <span class="text-success fw-bold fs-4" th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a th:href="@{/customer/payment(code=${booking.ticketCode})}" class="btn btn-confirm btn-lg text-center text-white"><i class="fas fa-credit-card me-2"></i>Proceed to Payment (Thanh toán ngay)</a>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a th:href="@{/customer/history}" class="text-decoration-none text-muted hover-white"><i class="fas fa-history me-1"></i>Go to Ticket History (Lịch sử đặt vé)</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

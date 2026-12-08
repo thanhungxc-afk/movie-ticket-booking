@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/staff-layout}">
+<head>
+    <title>Ticket Details - Cinema POS</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-ticket-alt text-danger me-2"></i>Ticket Detail View</h2>
+            <p class="text-muted">Review booking information, confirm payment, or check-in the client.</p>
+        </div>
+        <a th:href="@{/staff/bookings}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Bookings</a>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row g-4">
+        <!-- Ticket Information -->
+        <div class="col-lg-8">
+            <!-- Ticket Info Card -->
+            <div class="card card-custom mb-4 shadow">
+                <div class="card-header bg-dark d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0 text-white"><i class="fas fa-info-circle text-danger me-2"></i>Booking Information</h5>
+                    <th:block th:if="${booking.status == 'CONFIRMED'}">
+                        <span th:if="${booking.validatedAt != null}" class="badge bg-info text-dark px-3 py-2 fs-6">
+                            <i class="fas fa-user-check me-1"></i>CHECKED IN
+                        </span>
+                        <span th:if="${booking.validatedAt == null}" class="badge bg-success px-3 py-2 fs-6">
+                            <i class="fas fa-ticket-alt me-1"></i>CONFIRMED (Chưa Check-in)
+                        </span>
+                    </th:block>
+                    <th:block th:unless="${booking.status == 'CONFIRMED'}">
+                        <span class="badge px-3 py-2 fs-6" 
+                              th:classappend="${booking.status == 'AWAITING_CONFIRM' ? 'bg-warning text-dark' : (booking.status == 'CANCELLED' ? 'bg-danger' : 'bg-secondary')}"
+                              th:text="${booking.status}"></span>
+                    </th:block>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4 mb-4">
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">TICKET / BOOKING CODE</span>
+                            <span class="fw-bold fs-3 text-danger" th:text="${booking.ticketCode}"></span>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <span class="text-muted small d-block">BOOKED TIME</span>
+                            <span class="fw-bold fs-5 text-white" th:text="${#temporals.format(booking.bookingTime, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <!-- Movie & Showtime Info -->
+                    <div class="row g-4 my-2">
+                        <div class="col-md-6">
+                            <span class="text-muted small d-block mb-1">MOVIE TITLE</span>
+                            <h5 class="text-white fw-bold" th:text="${booking.showtime.movie.title}"></h5>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <span class="text-muted small d-block mb-1">THEATER ROOM</span>
+                            <h5 class="text-white fw-bold" th:text="${booking.showtime.theater.name}"></h5>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <span class="text-muted small d-block mb-1">SHOWTIME</span>
+                            <h5 class="text-white fw-bold" th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')}"></h5>
+                        </div>
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <!-- Seats details -->
+                    <div class="my-3" th:if="${not #lists.isEmpty(bookingSeats)}">
+                        <span class="text-muted small d-block mb-2">SEATS BOOKED</span>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="bs : ${bookingSeats}" class="badge bg-danger text-light px-3 py-2 fs-6 fw-bold" 
+                                  th:text="${bs.seat.seatRow + bs.seat.seatNumber + ' (' + bs.seat.type + ')'}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food & Beverages Card -->
+            <div class="card card-custom shadow">
+                <div class="card-header bg-dark py-3">
+                    <h5 class="mb-0 text-white"><i class="fas fa-hamburger text-danger me-2"></i>Snacks & Drinks Ordered</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0" style="background-color: transparent;">
+                            <thead>
+                                <tr class="text-muted">
+                                    <th class="ps-4">Item Name</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th class="text-end pe-4">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(bookingFoods)}">
+                                    <td colspan="4" class="text-center py-4 text-muted">No food or drinks ordered for this booking.</td>
+                                </tr>
+                                <tr th:each="bf : ${bookingFoods}">
+                                    <td class="ps-4 text-white fw-bold" th:text="${bf.foodBeverage.name}"></td>
+                                    <td th:text="${#numbers.formatDecimal(bf.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                                    <td th:text="${bf.quantity}"></td>
+                                    <td class="text-end pe-4 fw-bold" th:text="${#numbers.formatDecimal(bf.price * bf.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer & Action Sidebar -->
+        <div class="col-lg-4">
+            <!-- Customer Card -->
+            <div class="card card-custom p-4 mb-4 shadow">
+                <h5 class="mb-3 text-danger"><i class="fas fa-user-circle me-2"></i>Customer Info</h5>
+                <div class="mb-3">
+                    <span class="text-muted small d-block">FULL NAME</span>
+                    <span class="text-white fw-bold" th:text="${booking.user.fullName}"></span>
+                </div>
+                <div class="mb-3">
+                    <span class="text-muted small d-block">EMAIL</span>
+                    <span class="text-white" th:text="${booking.user.email}"></span>
+                </div>
+                <div class="mb-3">
+                    <span class="text-muted small d-block">PHONE NUMBER</span>
+                    <span class="text-white fw-bold" th:text="${booking.user.phone}"></span>
+                </div>
+            </div>
+
+            <!-- Payment Summary & Actions Card -->
+            <div class="card card-custom p-4 mb-4 shadow">
+                <h5 class="mb-3 text-white"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted small">Total Cost</span>
+                    <span class="fw-bold fs-4 text-danger" th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                </div>
+
+                <div class="mb-4" th:if="${booking.paymentNote}">
+                    <span class="text-muted small d-block">Payment Note:</span>
+                    <p class="bg-dark p-2 rounded text-light small border border-secondary mb-0" th:text="${booking.paymentNote}"></p>
+                </div>
+
+                <hr class="border-secondary my-3">
+
+                <!-- Action Controls depending on booking status -->
+                
+                <!-- 1. Validate / Check-in client -->
+                <div th:if="${booking.status == 'CONFIRMED'}">
+                    <div th:if="${booking.validatedAt == null}" class="alert alert-success border-0 bg-success bg-opacity-10 text-success p-3">
+                        <i class="fas fa-check-circle me-2"></i> Ticket is valid. Ready for check-in.
+                        <form th:action="@{/staff/bookings/{id}/checkin(id=${booking.id})}" method="post" class="mt-3">
+                            <button type="submit" class="btn btn-success w-100 py-2"><i class="fas fa-sign-in-alt me-1"></i> Check-in / Scan Ticket</button>
+                        </form>
+                    </div>
+                    <div th:unless="${booking.validatedAt == null}" class="alert alert-secondary border-0 bg-secondary bg-opacity-10 text-muted p-3">
+                        <p class="mb-1"><i class="fas fa-info-circle me-2"></i> Ticket has been USED / Checked-in.</p>
+                        <small class="d-block">Validated At: <span th:text="${#temporals.format(booking.validatedAt, 'dd/MM/yyyy HH:mm')}"></span></small>
+                        <small class="d-block">Validated By: <span th:text="${booking.validatedBy.fullName}"></span></small>
+                    </div>
+                </div>
+
+                <!-- 2. Approve payment -->
+                <div th:if="${booking.status == 'AWAITING_CONFIRM'}">
+                    <p class="text-warning small mb-3"><i class="fas fa-exclamation-triangle me-1"></i> Client submitted payment details. Please approve payment to confirm ticket.</p>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <form th:action="@{/staff/payments/approve}" method="post">
+                                <input type="hidden" name="bookingId" th:value="${booking.id}">
+                                <input type="hidden" name="approved" value="true">
+                                <button type="submit" class="btn btn-success w-100 py-2">Approve</button>
+                            </form>
+                        </div>
+                        <div class="col-6">
+                            <form th:action="@{/staff/payments/approve}" method="post">
+                                <input type="hidden" name="bookingId" th:value="${booking.id}">
+                                <input type="hidden" name="approved" value="false">
+                                <button type="submit" class="btn btn-danger w-100 py-2" onclick="return confirm('Reject payment and cancel this booking?');">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Pending payment -->
+                <div th:if="${booking.status == 'PENDING'}">
+                    <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-warning p-3">
+                        <i class="fas fa-clock me-2"></i> Client has not completed online payment checkout yet.
+                    </div>
+                </div>
+
+                <!-- 4. Cancelled status -->
+                <div th:if="${booking.status == 'CANCELLED'}">
+                    <div class="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger p-3">
+                        <i class="fas fa-times-circle me-2"></i> Booking is cancelled and seats are released.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

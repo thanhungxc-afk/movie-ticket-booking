@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="navbar">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="fas fa-film"></i> CinemaTicket</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/movies}">Movies</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/showtimes}">Showtimes</a></li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/customer/payment}">Payment</a></li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/customer/history}">Ticket History</a></li>
+                    
+                    <!-- Admin Menu -->
+                    <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Admin</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/admin/movies}">Manage Movies</a></li>
+                            <li><a class="dropdown-item" th:href="@{/admin/showtimes}">Manage Showtimes</a></li>
+                            <li><a class="dropdown-item" th:href="@{/admin/theaters}">Manage Theaters</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/admin/revenue}">Revenue Stats</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Staff Menu -->
+                    <li class="nav-item dropdown" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Staff</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/staff/payments}">Approve Payments</a></li>
+                            <li><a class="dropdown-item" th:href="@{/staff/customers}">Manage Customers</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <!-- Unauthenticated -->
+                    <li class="nav-item" sec:authorize="isAnonymous()">
+                        <a class="nav-link" th:href="@{/login}">Login</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAnonymous()">
+                        <a class="nav-link" th:href="@{/register}">Register</a>
+                    </li>
+                    <!-- Authenticated -->
+                    <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> <span sec:authentication="name"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                            <li sec:authorize="isAuthenticated()"><a class="dropdown-item text-white fw-bold py-2" th:href="@{/customer/profile}"><i class="fas fa-user-edit me-2 text-warning"></i>Edit Profile</a></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="m-0 p-0">
+                                    <button type="submit" class="dropdown-item text-white fw-bold py-2 bg-transparent border-0 w-100 text-start d-flex align-items-center"><i class="fas fa-sign-out-alt me-2 text-danger"></i>Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</div>
+</body>
+</html>
