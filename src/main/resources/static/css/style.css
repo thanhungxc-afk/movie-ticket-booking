@@ -1,0 +1,405 @@
+/* ==========================================================================
+   CINEMA TICKET BOOKING - MASTER PREMIUM DARK THEME
+   Aesthetic: Dark Glassmorphism, Cinema Red, High Contrast & Micro-animations
+   ========================================================================== */
+
+:root {
+    --primary-red: #e50914;
+    --primary-red-hover: #ff1a26;
+    --primary-red-dark: #b20710;
+    --bg-dark-base: #0c0e12;
+    --bg-dark-card: rgba(22, 27, 36, 0.75);
+    --bg-dark-header: rgba(15, 18, 24, 0.9);
+    --border-glass: rgba(255, 255, 255, 0.1);
+    --text-primary: #ffffff;
+    --text-secondary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent-gold: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-cyan: #06b6d4;
+    --font-main: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Global Reset & Base Typography */
+body {
+    background-color: var(--bg-dark-base) !important;
+    background-image: 
+        radial-gradient(circle at 15% 15%, rgba(229, 9, 20, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.05) 0%, transparent 45%) !important;
+    background-attachment: fixed !important;
+    color: var(--text-primary) !important;
+    font-family: var(--font-main) !important;
+    min-height: 100vh;
+    padding-top: 76px; /* Space for fixed navbar */
+}
+
+/* Text High-Contrast Rules */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--text-primary) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.3px;
+}
+
+p, span, label, div {
+    color: var(--text-secondary);
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.text-dark {
+    color: #f1f5f9 !important;
+}
+
+.text-light {
+    color: #ffffff !important;
+}
+
+a {
+    color: #f87171;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+a:hover {
+    color: var(--primary-red-hover);
+    text-shadow: 0 0 8px rgba(229, 9, 20, 0.4);
+}
+
+/* Top Navbar Styling */
+.navbar {
+    background: rgba(12, 14, 18, 0.85) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-bottom: 1px solid var(--border-glass) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+    z-index: 1050 !important;
+}
+
+.navbar-brand {
+    font-weight: 900 !important;
+    font-size: 1.4rem !important;
+    color: var(--primary-red) !important;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 12px rgba(229, 9, 20, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-brand:hover {
+    color: var(--primary-red-hover) !important;
+}
+
+.nav-link {
+    color: #cbd5e0 !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem;
+    padding: 8px 16px !important;
+    border-radius: 8px;
+    transition: all 0.25s ease !important;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Dropdown Menus */
+.dropdown-menu {
+    background: rgba(18, 22, 30, 0.95) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7) !important;
+    padding: 8px !important;
+    z-index: 1060 !important;
+}
+
+.dropdown-item, button.dropdown-item {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    padding: 10px 16px !important;
+    border-radius: 8px !important;
+    transition: all 0.2s ease !important;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+}
+
+.dropdown-item:hover, button.dropdown-item:hover {
+    background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-red-dark) 100%) !important;
+    color: #ffffff !important;
+    transform: translateX(4px);
+}
+
+.dropdown-divider {
+    border-top: 1px solid var(--border-glass) !important;
+    opacity: 1 !important;
+}
+
+/* Card Overrides (Universal Dark Glassmorphism) */
+.card, .bg-light, .bg-white {
+    background: var(--bg-dark-card) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: 16px !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
+}
+
+.card-header {
+    background: var(--bg-dark-header) !important;
+    border-bottom: 1px solid var(--border-glass) !important;
+    color: var(--text-primary) !important;
+    font-weight: 700 !important;
+    padding: 16px 20px !important;
+}
+
+.card-body {
+    color: var(--text-primary) !important;
+    padding: 20px !important;
+}
+
+.card-footer {
+    background: var(--bg-dark-header) !important;
+    border-top: 1px solid var(--border-glass) !important;
+    padding: 16px 20px !important;
+}
+
+/* Movie Cards Special Styling */
+.movie-card {
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    overflow: hidden;
+}
+
+.movie-card:hover {
+    transform: translateY(-8px) scale(1.02) !important;
+    border-color: rgba(229, 9, 20, 0.4) !important;
+    box-shadow: 0 20px 35px rgba(229, 9, 20, 0.25) !important;
+}
+
+.movie-card .card-img-top {
+    transition: transform 0.5s ease;
+}
+
+.movie-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.movie-card .card-title {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+/* Universal Form Controls (Inputs, Selects, Textareas) */
+.form-control, .form-select {
+    background-color: rgba(15, 18, 24, 0.8) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    padding: 12px 16px !important;
+    font-size: 0.95rem !important;
+    transition: all 0.25s ease !important;
+}
+
+.form-control::placeholder {
+    color: #64748b !important;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: rgba(22, 27, 36, 0.95) !important;
+    border-color: var(--primary-red) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.3) !important;
+    outline: none !important;
+}
+
+.form-select option {
+    background-color: #161a22 !important;
+    color: #ffffff !important;
+    padding: 10px !important;
+}
+
+.form-label {
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+    margin-bottom: 8px !important;
+}
+
+/* Button Overrides */
+.btn {
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+    padding: 10px 20px !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    letter-spacing: 0.3px;
+}
+
+.btn-primary, .bg-primary {
+    background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-red-dark) 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(229, 9, 20, 0.35) !important;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-red-hover) 0%, var(--primary-red) 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(229, 9, 20, 0.55) !important;
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--primary-red) !important;
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary-red) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4) !important;
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3) !important;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.5) !important;
+}
+
+.btn-secondary, .btn-outline-secondary {
+    background: rgba(45, 55, 72, 0.5) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: #e2e8f0 !important;
+}
+
+.btn-secondary:hover, .btn-outline-secondary:hover {
+    background: rgba(71, 85, 105, 0.8) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #f87171 0%, #ef4444 100%) !important;
+    transform: translateY(-2px);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+
+/* Badges */
+.badge {
+    padding: 6px 12px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    letter-spacing: 0.5px;
+}
+
+.badge.bg-success {
+    background-color: #10b981 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-warning {
+    background-color: #f59e0b !important;
+    color: #0f172a !important;
+}
+
+.badge.bg-secondary {
+    background-color: #475569 !important;
+    color: #ffffff !important;
+}
+
+.badge.bg-danger {
+    background-color: #ef4444 !important;
+    color: #ffffff !important;
+}
+
+/* Pagination */
+.page-link {
+    background: rgba(22, 27, 36, 0.8) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: #e2e8f0 !important;
+    border-radius: 8px !important;
+    margin: 0 4px !important;
+    padding: 8px 16px !important;
+    font-weight: 600 !important;
+}
+
+.page-link:hover {
+    background: rgba(229, 9, 20, 0.2) !important;
+    color: #ffffff !important;
+    border-color: var(--primary-red) !important;
+}
+
+.page-item.active .page-link {
+    background: var(--primary-red) !important;
+    border-color: var(--primary-red) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(229, 9, 20, 0.5) !important;
+}
+
+.page-item.disabled .page-link {
+    background: rgba(15, 18, 24, 0.4) !important;
+    color: #475569 !important;
+    border-color: transparent !important;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(180deg, rgba(12, 14, 18, 0.4) 0%, rgba(12, 14, 18, 0.95) 100%), 
+                url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1925&auto=format&fit=crop') no-repeat center center !important;
+    background-size: cover !important;
+    border-radius: 20px !important;
+    border: 1px solid var(--border-glass) !important;
+    overflow: hidden;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+.alert-danger {
+    background: rgba(239, 68, 68, 0.2) !important;
+    border: 1px solid rgba(239, 68, 68, 0.4) !important;
+    color: #fca5a5 !important;
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.2) !important;
+    border: 1px solid rgba(16, 185, 129, 0.4) !important;
+    color: #6ee7b7 !important;
+}
+
+/* Footer */
+footer {
+    background: rgba(12, 14, 18, 0.95) !important;
+    border-top: 1px solid var(--border-glass) !important;
+    color: var(--text-muted) !important;
+}

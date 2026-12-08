@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <title>Write Review</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center py-4">
+        <div class="col-md-6">
+            <div class="card shadow-lg mb-5 border-0">
+                <div class="card-header text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="fas fa-star text-warning me-2"></i> Write a Review</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4 pb-3 border-bottom border-secondary">
+                        <img th:if="${movie.posterUrl != null}" th:src="@{${movie.posterUrl}}" alt="Poster" class="rounded me-3 border border-secondary" style="width: 70px; height: 100px; object-fit: cover;">
+                        <div>
+                            <h4 class="mb-1 text-white fw-bold" th:text="${movie.title}"></h4>
+                            <span class="text-muted small" th:text="${movie.genre}"></span>
+                        </div>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger mb-4" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{/customer/review}" th:object="${reviewDTO}" method="post">
+                        <input type="hidden" th:field="*{movieId}">
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Your Rating *</label>
+                            <select class="form-select form-select-lg" th:field="*{rating}" th:classappend="${#fields.hasErrors('rating')} ? 'is-invalid' : ''">
+                                <option value="5">5 - Excellent (⭐⭐⭐⭐⭐)</option>
+                                <option value="4">4 - Good (⭐⭐⭐⭐)</option>
+                                <option value="3">3 - Average (⭐⭐⭐)</option>
+                                <option value="2">2 - Poor (⭐⭐)</option>
+                                <option value="1">1 - Terrible (⭐)</option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Your Comment</label>
+                            <textarea class="form-control" th:field="*{comment}" rows="4" placeholder="What did you think about the movie? Share your thoughts..."></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/customer/history}" class="btn btn-outline-secondary px-4">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-paper-plane me-1"></i> Submit Review</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

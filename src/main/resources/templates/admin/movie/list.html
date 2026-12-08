@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Manage Movies</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-film text-danger me-2"></i> Manage Movies</h2>
+        <a th:href="@{/admin/movies/create}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add New Movie</a>
+    </div>
+
+    <!-- Search & Filter Form -->
+    <div class="card card-custom mb-4 shadow-sm">
+        <div class="card-body p-4">
+            <form th:action="@{/admin/movies}" method="get" class="row g-3">
+                <div class="col-md-5">
+                    <input type="text" name="keyword" class="form-control form-control-dark py-2" placeholder="Search by title..." th:value="${keyword}">
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select form-select-dark py-2">
+                        <option value="">All Statuses</option>
+                        <option value="COMING_SOON" th:selected="${status == 'COMING_SOON'}">Coming Soon</option>
+                        <option value="NOW_SHOWING" th:selected="${status == 'NOW_SHOWING'}">Now Showing</option>
+                        <option value="ENDED" th:selected="${status == 'ENDED'}">Ended</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-secondary w-100 py-2"><i class="fas fa-search me-1"></i> Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-check-circle me-2"></i> Movie saved successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.deleted}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-check-circle me-2"></i> Movie deleted successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card card-custom shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr class="text-muted">
+                        <th class="ps-4">STT</th>
+                        <th>Poster</th>
+                        <th>Title</th>
+                        <th>Genre</th>
+                        <th>Duration</th>
+                        <th>Release Date</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="movie, iterStat : ${movies}">
+                        <td th:text="${(currentPage * 10) + iterStat.count}" class="ps-4"></td>
+                        <td>
+                            <img th:if="${movie.posterUrl != null}" th:src="@{${movie.posterUrl}}" alt="Poster" class="rounded shadow-sm" style="height: 60px; width: 45px; object-fit: cover;">
+                            <span th:unless="${movie.posterUrl != null}" class="text-muted">No Image</span>
+                        </td>
+                        <td th:text="${movie.title}" class="fw-bold text-dark"></td>
+                        <td th:text="${movie.genre}"></td>
+                        <td th:text="${movie.durationMinutes} + ' min'"></td>
+                        <td th:text="${#temporals.format(movie.releaseDate, 'dd/MM/yyyy')}"></td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="${movie.status == 'NOW_SHOWING' ? 'bg-success' : (movie.status == 'COMING_SOON' ? 'bg-warning text-dark' : 'bg-secondary')}" 
+                                  th:text="${movie.status}"></span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <a th:href="@{/admin/movies/edit/{id}(id=${movie.id})}" class="btn btn-sm btn-outline-primary me-1" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a th:href="@{/admin/movies/delete/{id}(id=${movie.id})}" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this movie?');"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(movies)}">
+                        <td colspan="8" class="text-center py-5 text-muted">No movies found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/admin/movies(page=${currentPage - 1}, keyword=${keyword}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i ? 'active' : ''}">
+                <a class="page-link" th:href="@{/admin/movies(page=${i}, keyword=${keyword}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/admin/movies(page=${currentPage + 1}, keyword=${keyword}, status=${status}, sortBy=${sortBy}, sortDir=${sortDir})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <title>Ticket History</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <style>
+        /* Glassmorphic card styling for dark theme */
+        .booking-card {
+            background: rgba(30, 34, 42, 0.65) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6) !important;
+            color: #f5f7fa !important;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .booking-card:hover {
+            border-color: rgba(255, 255, 255, 0.15) !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7) !important;
+        }
+        
+        .booking-card-header {
+            background: rgba(22, 25, 31, 0.85) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 16px 24px !important;
+        }
+        
+        .booking-card-body {
+            background: rgba(18, 20, 26, 0.4) !important;
+            padding: 24px !important;
+        }
+        
+        .booking-card-footer {
+            background: rgba(22, 25, 31, 0.85) !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 16px 24px !important;
+        }
+        
+        .card-title {
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.3px;
+        }
+        
+        .detail-item {
+            font-size: 0.9rem;
+            color: #cbd5e0;
+            margin-bottom: 8px;
+        }
+        
+        .detail-item i {
+            width: 20px;
+            color: #e50914;
+        }
+        
+        /* Badges */
+        .badge-pending {
+            background-color: #d69e2e !important;
+            color: #000 !important;
+        }
+        
+        .badge-awaiting {
+            background-color: #3182ce !important;
+            color: #fff !important;
+        }
+        
+        .badge-confirmed {
+            background-color: #38a169 !important;
+            color: #fff !important;
+        }
+        
+        .badge-cancelled {
+            background-color: #e53e3e !important;
+            color: #fff !important;
+        }
+        
+        /* Filters */
+        .filter-select {
+            background-color: rgba(26, 32, 44, 0.6) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #fff !important;
+            border-radius: 8px !important;
+        }
+        
+        .filter-select:focus {
+            border-color: #e50914 !important;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.25) !important;
+        }
+        
+        /* Buttons */
+        .btn-custom {
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 8px 16px;
+            transition: all 0.2s;
+        }
+        
+        .btn-pay {
+            background: linear-gradient(135deg, #e50914 0%, #b20710 100%) !important;
+            color: white !important;
+            border: none !important;
+            box-shadow: 0 4px 10px rgba(229, 9, 20, 0.3);
+        }
+        
+        .btn-pay:hover {
+            background: linear-gradient(135deg, #ff1a26 0%, #e50914 100%) !important;
+            transform: translateY(-1px);
+        }
+    </style>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white fw-bold"><i class="fas fa-history text-danger me-2"></i> My Ticket History</h2>
+        <a th:href="@{/movies}" class="btn btn-pay btn-custom text-white"><i class="fas fa-plus me-1"></i> Đặt thêm vé</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success bg-success-subtle border-success text-success-emphasis" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger bg-danger-subtle border-danger text-danger-emphasis" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/customer/history}" method="get" class="mb-4">
+        <div class="row align-items-center w-50">
+            <div class="col-auto">
+                <label class="col-form-label fw-bold text-light">Filter by Status:</label>
+            </div>
+            <div class="col-auto">
+                <select name="status" class="form-select filter-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING" th:selected="${status == 'PENDING'}">Pending</option>
+                    <option value="AWAITING_CONFIRM" th:selected="${status == 'AWAITING_CONFIRM'}">Awaiting Confirm</option>
+                    <option value="CONFIRMED" th:selected="${status == 'CONFIRMED'}">Confirmed</option>
+                    <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Cancelled</option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        <div class="col-md-6" th:each="booking : ${bookings}">
+            <div class="card booking-card h-100 border-0">
+                <div class="card-header booking-card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-white"><i class="fas fa-ticket-alt text-danger me-1"></i> Ticket Code: <span th:text="${booking.ticketCode}"></span></span>
+                    <span class="badge" th:classappend="${booking.status == 'CONFIRMED' ? 'badge-confirmed' : (booking.status == 'CANCELLED' ? 'badge-cancelled' : (booking.status == 'AWAITING_CONFIRM' ? 'badge-awaiting' : 'badge-pending'))}" th:text="${booking.status}"></span>
+                </div>
+                <div class="card-body booking-card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="card-title mb-3" th:text="${booking.showtime.movie.title}"></h5>
+                        <p class="detail-item"><i class="fas fa-map-marker-alt"></i> <span th:text="${booking.showtime.theater.name}"></span></p>
+                        <p class="detail-item"><i class="fas fa-clock"></i> <span th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        <p class="detail-item mb-2"><i class="fas fa-money-bill-wave text-success"></i> <span class="fw-bold text-success" th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span></p>
+                        
+                        <!-- Seats ordered list -->
+                        <div class="detail-item mt-3 pt-2 border-top border-secondary">
+                            <span class="text-muted small">Seats Booked:</span>
+                            <span class="text-danger fw-bold ms-1" th:text="${#strings.listJoin(booking.bookingSeats.![seat.seatRow + seat.seatNumber], ', ')}"></span>
+                        </div>
+                        
+                        <!-- Foods ordered list -->
+                        <div th:if="${not #lists.isEmpty(booking.bookingFoods)}" class="detail-item mt-2">
+                            <span class="text-muted small d-block mb-1">Food & Beverages:</span>
+                            <div th:each="f : ${booking.bookingFoods}" class="d-flex justify-content-between small text-white-50">
+                                <span th:text="${f.foodBeverage.name} + ' x' + ${f.quantity}"></span>
+                                <span th:text="${#numbers.formatDecimal(f.price * f.quantity, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <p class="card-text text-muted small mt-3 mb-0">Booked at: <span th:text="${#temporals.format(booking.bookingTime, 'dd/MM/yyyy HH:mm')}"></span></p>
+                        
+                        <div th:if="${booking.status == 'CONFIRMED' and booking.validatedAt != null}" class="alert alert-secondary py-1 px-2 mt-3 mb-0 small border border-secondary text-white-50 bg-transparent">
+                            <i class="fas fa-check-double text-success me-1"></i> Validated at theater: <span th:text="${#temporals.format(booking.validatedAt, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer booking-card-footer">
+                    <div class="d-flex gap-2 align-items-center w-100">
+                        <!-- Actions based on status -->
+                        <th:block th:if="${booking.status == 'PENDING'}">
+                            <a th:href="@{/customer/payment(code=${booking.ticketCode})}" class="btn btn-sm btn-pay btn-custom flex-grow-1 text-center text-white">Pay Now</a>
+                            <a th:href="@{/booking/edit/{id}(id=${booking.id})}" class="btn btn-sm btn-outline-light btn-custom flex-grow-1 text-center">Edit Booking</a>
+                        </th:block>
+                        
+                        <th:block th:if="${booking.status == 'AWAITING_CONFIRM'}">
+                            <span class="text-muted small flex-grow-1 fst-italic"><i class="fas fa-spinner fa-spin me-1"></i>Awaiting payment verification</span>
+                        </th:block>
+                        
+                        <th:block th:if="${booking.status == 'CONFIRMED'}">
+                            <a th:href="@{/customer/review/{id}(id=${booking.showtime.movie.id})}" class="btn btn-sm btn-outline-warning btn-custom flex-grow-1 text-center text-white"><i class="fas fa-star me-1 text-warning"></i>Write Review</a>
+                        </th:block>
+                        
+                        <!-- Cancel Action (Shown for PENDING, AWAITING_CONFIRM, and CONFIRMED bookings before showtime) -->
+                        <th:block th:if="${booking.status != 'CANCELLED' and booking.validatedAt == null}">
+                            <form th:action="@{/customer/cancel}" method="post" class="flex-grow-1" onsubmit="return confirm('Are you sure you want to cancel this booking and release your seats?');">
+                                <input type="hidden" name="bookingId" th:value="${booking.id}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-custom w-100">Cancel Booking</button>
+                            </form>
+                        </th:block>
+                        
+                        <th:block th:if="${booking.status == 'CANCELLED'}">
+                            <span class="text-danger small flex-grow-1 text-center fst-italic">This booking has been cancelled</span>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(bookings)}" class="col-12 text-center py-5 text-muted">
+            <i class="fas fa-receipt fa-3x mb-3 text-danger"></i>
+            <h5>No bookings found.</h5>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${totalPages > 1}" class="mt-5">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                <a class="page-link bg-dark border-secondary text-white" th:href="@{/customer/history(page=${currentPage - 1}, status=${status})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i ? 'active' : ''}">
+                <a class="page-link bg-dark border-secondary text-white" th:href="@{/customer/history(page=${i}, status=${status})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                <a class="page-link bg-dark border-secondary text-white" th:href="@{/customer/history(page=${currentPage + 1}, status=${status})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

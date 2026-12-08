@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title>Manage Showtimes</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-calendar-alt text-danger me-2"></i> Manage Showtimes</h2>
+        <a th:href="@{/admin/showtimes/create}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add New Showtime</a>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-check-circle me-2"></i> Showtime saved successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.deleted}" class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="fas fa-check-circle me-2"></i> Showtime deleted successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card card-custom shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr class="text-muted">
+                        <th class="ps-4">STT</th>
+                        <th>Movie</th>
+                        <th>Theater</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="showtime, iterStat : ${showtimes}">
+                        <td th:text="${(currentPage * 10) + iterStat.count}" class="ps-4"></td>
+                        <td th:text="${showtime.movie.title}" class="fw-bold text-dark"></td>
+                        <td th:text="${showtime.theater.name}"></td>
+                        <td th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(showtime.endTime, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#numbers.formatDecimal(showtime.price, 0, 'COMMA', 0, 'POINT')} + ' VND'" class="fw-semibold text-danger"></td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="${showtime.status == 'OPEN' ? 'bg-success' : (showtime.status == 'CLOSED' ? 'bg-secondary' : 'bg-danger')}" 
+                                  th:text="${showtime.status}"></span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <a th:href="@{/admin/showtimes/edit/{id}(id=${showtime.id})}" class="btn btn-sm btn-outline-primary me-1" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a th:href="@{/admin/showtimes/delete/{id}(id=${showtime.id})}" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this showtime?');"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(showtimes)}">
+                        <td colspan="8" class="text-center py-5 text-muted">No showtimes found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/admin/showtimes(page=${currentPage - 1}, sortBy=${sortBy}, sortDir=${sortDir})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i ? 'active' : ''}">
+                <a class="page-link" th:href="@{/admin/showtimes(page=${i}, sortBy=${sortBy}, sortDir=${sortDir})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/admin/showtimes(page=${currentPage + 1}, sortBy=${sortBy}, sortDir=${sortDir})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

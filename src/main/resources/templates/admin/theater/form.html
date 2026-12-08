@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/admin-layout}">
+<head>
+    <title th:text="${theaterDTO.id == null ? 'Add Theater' : 'Edit Theater'}">Manage Theater</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-custom shadow-sm mb-5">
+                <div class="card-header py-3 bg-light border-bottom">
+                    <h4 class="mb-0 text-dark fw-bold" th:text="${theaterDTO.id == null ? 'Add New Theater' : 'Edit Theater'}">Theater Form</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/admin/theaters/save}" th:object="${theaterDTO}" method="post">
+                        <input type="hidden" th:field="*{id}" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Theater Name *</label>
+                            <input type="text" class="form-control form-control-dark py-2" th:field="*{name}" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Location *</label>
+                            <input type="text" class="form-control form-control-dark py-2" th:field="*{location}" th:classappend="${#fields.hasErrors('location')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a th:href="@{/admin/theaters}" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i> Back to List</a>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Save Theater</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

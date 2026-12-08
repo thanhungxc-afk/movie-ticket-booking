@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/staff-layout}">
+<head>
+    <title>Payment Approvals - Cinema POS</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-money-bill-wave text-danger me-2"></i>Payment Approvals</h2>
+            <p class="text-muted">Verify incoming online bank transfer transactions against references and approve ticket issuances.</p>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card card-custom shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0" style="background-color: transparent;">
+                    <thead>
+                        <tr class="text-muted">
+                            <th class="ps-4">Ticket Code</th>
+                            <th>Customer & Contact</th>
+                            <th>Movie Title & Time</th>
+                            <th>Total Price</th>
+                            <th>Payment Reference</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="booking : ${bookings}">
+                            <td class="ps-4">
+                                <a th:href="@{/staff/bookings/{id}(id=${booking.id})}" class="fw-bold text-danger text-decoration-none" th:text="${booking.ticketCode}"></a>
+                            </td>
+                            <td>
+                                <div class="text-white fw-bold" th:text="${booking.user.fullName}"></div>
+                                <div class="small text-muted" th:text="${booking.user.email}"></div>
+                                <div class="small text-muted" th:text="${booking.user.phone}"></div>
+                            </td>
+                            <td>
+                                <div th:text="${booking.showtime.movie.title}"></div>
+                                <div class="small text-danger" th:text="${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')}"></div>
+                            </td>
+                            <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <div class="bg-dark p-2 rounded text-light border border-secondary mb-1 small" th:text="${booking.paymentNote}"></div>
+                                <div class="small text-muted">Paid at: <span th:text="${#temporals.format(booking.paidAt, 'dd/MM/yyyy HH:mm')}"></span></div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-2">
+                                    <form th:action="@{/staff/payments/approve}" method="post" onsubmit="return confirm('Approve this payment and issue ticket?');">
+                                        <input type="hidden" name="bookingId" th:value="${booking.id}">
+                                        <input type="hidden" name="approved" value="true">
+                                        <button type="submit" class="btn btn-sm btn-success px-3"><i class="fas fa-check me-1"></i> Approve</button>
+                                    </form>
+                                    <form th:action="@{/staff/payments/approve}" method="post" onsubmit="return confirm('Reject this payment and cancel the booking? This will release reserved seats.');">
+                                        <input type="hidden" name="bookingId" th:value="${booking.id}">
+                                        <input type="hidden" name="approved" value="false">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-3"><i class="fas fa-times me-1"></i> Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(bookings)}">
+                            <td colspan="6" class="text-center py-5 text-muted">No pending payments found awaiting confirmation.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer d-flex justify-content-between align-items-center py-3 border-secondary" th:if="${totalPages > 0}">
+            <div class="text-muted small">
+                Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span>
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm m-0">
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''">
+                        <a class="page-link bg-dark text-light border-secondary" th:href="@{/staff/payments(page=${currentPage - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i} ? 'active' : ''">
+                        <a class="page-link bg-dark text-light border-secondary" th:classappend="${currentPage == i} ? 'bg-danger border-danger' : ''" th:href="@{/staff/payments(page=${i})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled' : ''">
+                        <a class="page-link bg-dark text-light border-secondary" th:href="@{/staff/payments(page=${currentPage + 1})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

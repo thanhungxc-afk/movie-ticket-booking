@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <title>Available Showtimes</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white fw-bold"><i class="fas fa-calendar-alt text-danger me-2"></i> Available Showtimes</h2>
+    </div>
+
+    <div class="row row-cols-1 g-4 mb-5">
+        <div class="col" th:each="showtime : ${showtimes}">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-3 text-center p-4 d-flex flex-column justify-content-center align-items-center border-end border-secondary" style="background: rgba(15, 18, 24, 0.6);">
+                        <div class="fw-extrabold fs-2 text-danger" th:text="${#temporals.format(showtime.startTime, 'HH:mm')}"></div>
+                        <div class="text-light small fw-bold mt-1" th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy')}"></div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="card-body p-4">
+                            <h4 class="card-title fw-bold text-white mb-2" th:text="${showtime.movie.title}"></h4>
+                            <p class="card-text text-muted mb-3"><i class="fas fa-map-marker-alt text-danger me-2"></i> <span th:text="${showtime.theater.name} + ' - ' + ${showtime.theater.location}"></span></p>
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-secondary">
+                                <div class="fw-bold text-success fs-4">
+                                    <i class="fas fa-tag me-1"></i> <span th:text="${#numbers.formatDecimal(showtime.price, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+                                </div>
+                                <a th:href="@{/booking/seats(showtimeId=${showtime.id})}" class="btn btn-primary px-4"><i class="fas fa-couch me-2"></i> Select Seats</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(showtimes)}" class="col-12 text-center text-muted py-5 border border-secondary rounded border-dashed">
+            <i class="fas fa-calendar-times fa-3x mb-3 text-secondary"></i>
+            <p>No showtimes available at the moment.</p>
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    <nav th:if="${totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/showtimes(page=${currentPage - 1})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i ? 'active' : ''}">
+                <a class="page-link" th:href="@{/showtimes(page=${i})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/showtimes(page=${currentPage + 1})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

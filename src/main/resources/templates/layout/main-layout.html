@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head th:replace="~{layout/fragments/header :: header(title=${pageTitle})}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div th:replace="~{layout/fragments/navbar :: navbar}"></div>
+    
+    <main class="container mt-4 flex-grow-1" layout:fragment="content">
+        <!-- Main Content -->
+    </main>
+    
+    <div th:replace="~{layout/fragments/footer :: footer}"></div>
+</body>
+</html>

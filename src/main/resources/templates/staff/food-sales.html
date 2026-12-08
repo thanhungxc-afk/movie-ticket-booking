@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/staff-layout}">
+<head>
+    <title>Food & Beverage POS - Cinema POS</title>
+    <style>
+        .food-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .food-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-color);
+        }
+        .qty-input {
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-hamburger text-danger me-2"></i>Food & Beverage POS Sales</h2>
+            <p class="text-muted">Sell snacks & popcorn directly, checkout standalone lobby bills, or link F&B combos to a movie ticket.</p>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row g-4">
+        <!-- F&B Items List -->
+        <div class="col-lg-8">
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="col" th:each="food : ${foods}">
+                    <div class="card food-card h-100 shadow-sm">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold text-white mb-0" th:text="${food.name}"></h5>
+                                <span class="badge bg-danger text-light px-3 py-2 fw-bold" 
+                                      th:text="${#numbers.formatDecimal(food.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                            </div>
+                            <p class="text-muted small flex-grow-1" th:text="${food.description}"></p>
+                            
+                            <hr class="border-secondary">
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">Select Quantity</span>
+                                <div class="input-group input-group-sm w-auto">
+                                    <button class="btn btn-outline-secondary" type="button" 
+                                            th:onclick="'adjustQty(' + ${food.id} + ', -1, ' + ${food.price} + ')'">-</button>
+                                    <input type="number" th:id="'qty_' + ${food.id}" th:name="'qty_' + ${food.id}" 
+                                           class="form-control qty-input form-control-dark" value="0" min="0" readonly>
+                                    <button class="btn btn-outline-secondary" type="button" 
+                                            th:onclick="'adjustQty(' + ${food.id} + ', 1, ' + ${food.price} + ')'">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar POS Panel -->
+        <div class="col-lg-4">
+            <div class="card card-custom p-4 shadow mb-4">
+                <h4 class="mb-3 text-white"><i class="fas fa-receipt text-danger me-2"></i>Sales Receipt</h4>
+                
+                <!-- Dynamic Items list -->
+                <div id="selected-items-container" class="mb-4">
+                    <p class="text-muted text-center py-3" id="no-items-selected">No items added to receipt yet.</p>
+                    <ul class="list-group list-group-flush bg-transparent" id="receipt-list" style="display: none;">
+                        <!-- JS injects rows here -->
+                    </ul>
+                </div>
+
+                <hr class="border-secondary">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fs-5 text-muted">Order Total:</span>
+                    <span class="fw-bold fs-3 text-danger" id="receipt-total-display">0 đ</span>
+                </div>
+
+                <!-- Link to Booking Form -->
+                <form th:action="@{/staff/food-sales/add-to-booking}" method="post" id="link-booking-form">
+                    <!-- Hidden inputs created dynamically -->
+                    <div id="link-hidden-inputs"></div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Select Movie Ticket</label>
+                        <select name="ticketCode" class="form-select form-select-dark py-2" required>
+                            <option value="" disabled selected>-- Select a Ticket --</option>
+                            <option th:each="booking : ${bookings}" 
+                                    th:value="${booking.ticketCode}" 
+                                    th:text="${booking.ticketCode} + ' - ' + ${booking.user.fullName} + ' - ' + ${booking.showtime.movie.title} + ' (' + ${#temporals.format(booking.showtime.startTime, 'dd/MM/yyyy HH:mm')} + ')'">
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-outline-info w-100 py-3" id="btn-link-checkout" disabled>
+                        <i class="fas fa-ticket-alt me-1"></i> Add to Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- POS Interactive Script -->
+    <script th:inline="javascript">
+        // Holds active quantities
+        const selectedItems = {};
+        const foodNames = {};
+        
+        /*[Thymeleaf serializes list of foods to js object]*/
+        const foodsData = [[${foods}]];
+        foodsData.forEach(f => {
+            foodNames[f.id] = { name: f.name, price: f.price };
+        });
+
+        function adjustQty(id, change, price) {
+            const input = document.getElementById('qty_' + id);
+            let current = parseInt(input.value);
+            current = Math.max(0, current + change);
+            input.value = current;
+
+            if (current > 0) {
+                selectedItems[id] = current;
+            } else {
+                delete selectedItems[id];
+            }
+
+            updateReceipt();
+        }
+
+        function updateReceipt() {
+            const list = document.getElementById('receipt-list');
+            const placeholder = document.getElementById('no-items-selected');
+            const totalDisplay = document.getElementById('receipt-total-display');
+            const btnLink = document.getElementById('btn-link-checkout');
+            
+            // Clear lists
+            list.innerHTML = "";
+            let total = 0;
+            let count = 0;
+
+            for (const id in selectedItems) {
+                const qty = selectedItems[id];
+                const item = foodNames[id];
+                const subtotal = item.price * qty;
+                total += subtotal;
+                count++;
+
+                const li = document.createElement('li');
+                li.className = "list-group-item bg-transparent text-light border-secondary p-2 d-flex justify-content-between align-items-center";
+                li.innerHTML = `
+                    <div>
+                        <div class="fw-bold small text-white">${item.name}</div>
+                        <span class="text-muted small">${qty} x ${formatMoney(item.price)} đ</span>
+                    </div>
+                    <span class="fw-bold text-danger">${formatMoney(subtotal)} đ</span>
+                `;
+                list.appendChild(li);
+            }
+
+            if (count > 0) {
+                placeholder.style.display = "none";
+                list.style.display = "block";
+                btnLink.disabled = false;
+            } else {
+                placeholder.style.display = "block";
+                list.style.display = "none";
+                btnLink.disabled = true;
+            }
+
+            totalDisplay.innerText = formatMoney(total) + " đ";
+
+            // Update hidden inputs in forms
+            updateFormHiddenInputs('link-hidden-inputs');
+        }
+
+        function updateFormHiddenInputs(containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+            for (const id in selectedItems) {
+                const input = document.createElement('input');
+                input.type = "hidden";
+                input.name = "qty_" + id;
+                input.value = selectedItems[id];
+                container.appendChild(input);
+            }
+        }
+
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('en-US').format(amount);
+        }
+    </script>
+</div>
+</body>
+</html>
